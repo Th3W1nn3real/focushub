@@ -1,0 +1,2330 @@
+<!DOCTYPE html>
+<!-- FocusHub Pro — single-file focus timer, English/Italian UI -->
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="FocusHub Pro — a single-file focus timer with Pomodoro, ambient sounds, thought parking, active recall and an English/Italian interface." />
+  <title>FocusHub Pro — Study &amp; Deep Work</title>
+  <style>
+    :root {
+      /* Light theme: paper effect */
+      --bg: #F6F3EC;
+      --bg-subtle: #EFEAE0;
+      --surface: #FCFBF7;
+      --surface-hover: #F4F0E6;
+      --border: #E4DDD0;
+      --border-strong: #D3C9B8;
+      --text: #23201C;
+      --text-muted: #6E675E;
+      --text-faint: #9B9388;
+      --accent: #386657;
+      --accent-hover: #2C5246;
+      --accent-soft: rgba(56, 102, 87, 0.11);
+      --break: #B86342;
+      --break-soft: rgba(184, 99, 66, 0.12);
+      --danger: #B94A48;
+      --shadow: 0 2px 12px rgba(35, 32, 28, 0.045);
+      --shadow-lg: 0 12px 36px rgba(35, 32, 28, 0.08);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --transition: 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-theme="dark"] {
+      /* Dark theme: relaxing evening study */
+      --bg: #131518;
+      --bg-subtle: #1A1D22;
+      --surface: #1B1E24;
+      --surface-hover: #232730;
+      --border: #2A2F3A;
+      --border-strong: #3A4150;
+      --text: #E9E6DF;
+      --text-muted: #989EA9;
+      --text-faint: #676E7B;
+      --accent: #62AD95;
+      --accent-hover: #77BFA8;
+      --accent-soft: rgba(98, 173, 149, 0.14);
+      --break: #DE8A66;
+      --break-soft: rgba(222, 138, 102, 0.14);
+      --danger: #E06C6A;
+      --shadow: 0 2px 14px rgba(0, 0, 0, 0.25);
+      --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* Subtle paper grain in light mode */
+    [data-theme="light"] body {
+      background-image: radial-gradient(rgba(35, 32, 28, 0.03) 1px, transparent 0);
+      background-size: 24px 24px;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      transition: all var(--transition);
+    }
+
+    input, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    /* ================= HEADER ================= */
+    .topbar {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 28px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      transition: all var(--transition);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-badge {
+      margin-left: -4px;
+      padding: 3px 6px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.56rem;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      line-height: 1;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .goal-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      max-width: 560px;
+      width: 100%;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .goal-input {
+      width: 100%;
+      text-align: center;
+      font-size: 1.08rem;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: var(--bg-subtle);
+      outline: none;
+      transition: all var(--transition);
+    }
+
+    .goal-input::placeholder {
+      color: var(--text-faint);
+      font-weight: 400;
+    }
+
+    .goal-input:hover {
+      border-color: var(--border-strong);
+    }
+
+    .goal-input:focus {
+      background: var(--surface);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .btn-ghost.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: transparent;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      gap: 2px;
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+    }
+
+    .lang-btn {
+      padding: 5px 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .lang-btn:hover {
+      color: var(--text);
+    }
+
+    .lang-btn.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .btn-icon {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+    }
+
+    /* ================= MAIN 3-COLUMN WORKSPACE ================= */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 300px minmax(360px, 1fr) 330px;
+      gap: 22px;
+      padding: 24px 28px;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      transition: background var(--transition), border-color var(--transition);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ================= LEFT MODULE: SOUNDS & SETTINGS ================= */
+    .left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .sound-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sound-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid transparent;
+      transition: all var(--transition);
+    }
+
+    .sound-item.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .sound-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sound-name {
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .sound-desc {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    /* Toggle Switch */
+    .switch {
+      position: relative;
+      width: 40px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--border-strong);
+      flex-shrink: 0;
+      transition: background var(--transition);
+    }
+
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform var(--transition);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+
+    .sound-item.active .switch,
+    .switch.on {
+      background: var(--accent);
+    }
+
+    .sound-item.active .switch::after,
+    .switch.on::after {
+      transform: translateX(18px);
+    }
+
+    .volume-row {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    .volume-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+
+    .setting-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .setting-label {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .setting-sub {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .shortcut-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .shortcut-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .shortcut-row kbd {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-bottom-width: 2px;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .btn-mini {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--bg-subtle);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-mini:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ================= CENTER MODULE: TIMER ================= */
+    .timer-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 28px 24px 26px;
+      text-align: center;
+    }
+
+    .phase-pills {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: 999px;
+      margin-bottom: 22px;
+      border: 1px solid var(--border);
+    }
+
+    .phase-pill {
+      padding: 6px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .phase-pill.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    .phase-pill.active.break-mode {
+      color: var(--break);
+    }
+
+    .timer-ring-wrap {
+      position: relative;
+      width: 268px;
+      height: 268px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 24px;
+    }
+
+    .timer-svg {
+      position: absolute;
+      inset: 0;
+      transform: rotate(-90deg);
+    }
+
+    .timer-track {
+      fill: none;
+      stroke: var(--bg-subtle);
+      stroke-width: 7;
+    }
+
+    .timer-progress {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 7;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.3s linear, stroke var(--transition);
+    }
+
+    .is-break .timer-progress {
+      stroke: var(--break);
+    }
+
+    .timer-readout {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 1;
+    }
+
+    .timer-digits {
+      font-family: var(--font-mono);
+      font-size: 4rem;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    .timer-status {
+      margin-top: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+    }
+
+    .timer-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.98rem;
+      padding: 12px 32px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 14px var(--accent-soft);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .is-break .btn-primary {
+      background: var(--break);
+      box-shadow: 0 4px 14px var(--break-soft);
+    }
+
+    .btn-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      display: grid;
+      place-items: center;
+    }
+
+    .btn-circle:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: var(--surface-hover);
+    }
+
+    /* Presets */
+    .presets-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      width: 100%;
+      margin-bottom: 14px;
+    }
+
+    .preset-btn {
+      padding: 10px 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-hover);
+    }
+
+    .preset-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .preset-name {
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .preset-time {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .preset-btn.active .preset-time {
+      color: var(--accent);
+    }
+
+    .custom-panel {
+      display: none;
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .custom-panel.open {
+      display: flex;
+    }
+
+    .custom-field {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .custom-field input {
+      width: 58px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      text-align: center;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      outline: none;
+    }
+
+    .custom-field input:focus {
+      border-color: var(--accent);
+    }
+
+    .session-stats {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      width: 100%;
+      justify-content: center;
+    }
+
+    .session-dots {
+      display: inline-flex;
+      gap: 5px;
+    }
+
+    .session-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* ================= RIGHT MODULE: BRAIN DUMP ================= */
+    .brain-card {
+      display: flex;
+      flex-direction: column;
+      max-height: calc(100vh - 120px);
+    }
+
+    .brain-form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .brain-input {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      font-size: 0.9rem;
+      outline: none;
+      transition: all var(--transition);
+    }
+
+    .brain-input:focus {
+      background: var(--surface);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .btn-add {
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.86rem;
+      flex-shrink: 0;
+    }
+
+    .btn-add:hover {
+      background: var(--accent-hover);
+    }
+
+    .brain-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+      min-height: 180px;
+      max-height: 420px;
+      padding-right: 2px;
+    }
+
+    .brain-empty {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-faint);
+      font-size: 0.86rem;
+      line-height: 1.5;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .brain-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid transparent;
+      font-size: 0.9rem;
+      line-height: 1.4;
+      animation: fadeSlide 0.2s ease;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .brain-item.done .brain-text {
+      text-decoration: line-through;
+      color: var(--text-faint);
+    }
+
+    .brain-check {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      border-radius: 5px;
+      border: 1.5px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      background: var(--surface);
+    }
+
+    .brain-item.done .brain-check {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .brain-text {
+      flex: 1;
+      word-break: break-word;
+    }
+
+    .brain-del {
+      color: var(--text-faint);
+      padding: 2px 4px;
+      border-radius: 6px;
+      opacity: 0.7;
+    }
+
+    .brain-del:hover {
+      color: var(--danger);
+      opacity: 1;
+      background: rgba(185, 74, 72, 0.1);
+    }
+
+    .brain-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* ================= BLANK SHEET OVERLAY ================= */
+    .blank-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .blank-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .blank-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 28px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .blank-modes {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .blank-mode-btn {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .blank-mode-btn.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    .blank-mini-timer {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .blank-body {
+      flex: 1;
+      max-width: 780px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 36px 28px 24px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .blank-prompt {
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .blank-hint {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+    }
+
+    .blank-textarea {
+      flex: 1;
+      width: 100%;
+      border: none;
+      outline: none;
+      resize: none;
+      background: transparent;
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      line-height: 1.75;
+      color: var(--text);
+    }
+
+    .blank-textarea::placeholder {
+      color: var(--text-faint);
+    }
+
+    .blank-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 28px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .blank-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* ================= ZEN MODE ================= */
+    body.zen-mode .topbar,
+    body.zen-mode .left-col,
+    body.zen-mode .brain-card,
+    body.zen-mode .presets-grid,
+    body.zen-mode .custom-panel,
+    body.zen-mode .session-stats,
+    body.zen-mode .phase-pills {
+      display: none !important;
+    }
+
+    body.zen-mode .workspace {
+      grid-template-columns: 1fr;
+      place-items: center;
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    body.zen-mode .timer-card {
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+      padding: 0;
+    }
+
+    body.zen-mode .timer-ring-wrap {
+      width: 320px;
+      height: 320px;
+    }
+
+    body.zen-mode .timer-digits {
+      font-size: 4.8rem;
+    }
+
+    .zen-goal-display {
+      display: none;
+      font-family: var(--font-serif);
+      font-size: 1.65rem;
+      color: var(--text);
+      margin-bottom: 28px;
+      max-width: 600px;
+      text-align: center;
+    }
+
+    body.zen-mode .zen-goal-display {
+      display: block;
+    }
+
+    .zen-exit-btn {
+      display: none;
+      position: fixed;
+      top: 22px;
+      right: 26px;
+      z-index: 50;
+      opacity: 0.55;
+    }
+
+    .zen-exit-btn:hover {
+      opacity: 1;
+    }
+
+    body.zen-mode .zen-exit-btn {
+      display: inline-flex;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--text);
+      color: var(--surface);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 200;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ================= RESPONSIVE ================= */
+    @media (max-width: 1080px) {
+      .workspace {
+        grid-template-columns: 1fr 1fr;
+      }
+      .timer-card {
+        grid-column: 1 / -1;
+        order: -1;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .topbar {
+        grid-template-columns: 1fr auto;
+        padding: 14px 16px;
+      }
+      .goal-wrap {
+        grid-column: 1 / -1;
+        order: 3;
+      }
+      .workspace {
+        grid-template-columns: 1fr;
+        padding: 16px;
+      }
+      .presets-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .btn-ghost span.hide-sm {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ZEN EXIT BUTTON -->
+  <button class="btn-ghost zen-exit-btn" id="zenExitBtn" title="Exit Zen mode (Esc)" data-i18n-title="zen.exitTitle">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    <span data-i18n="zen.exit">Exit Zen (Esc)</span>
+  </button>
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+      </div>
+      <span>FocusHub</span>
+      <span class="brand-badge">PRO</span>
+    </div>
+
+    <div class="goal-wrap">
+      <input
+        type="text"
+        id="goalInput"
+        class="goal-input"
+        placeholder="What are you focusing on? (e.g., History chapter 3)"
+        data-i18n-placeholder="goal.placeholder"
+        autocomplete="off"
+      />
+    </div>
+
+    <div class="topbar-actions">
+      <button class="btn-ghost" id="openBlankBtn" title="Blank Sheet — Active Recall / Feynman (W)" data-i18n-title="topbar.blankTitle" aria-keyshortcuts="W">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <span class="hide-sm" data-i18n="topbar.blank">Blank Sheet</span>
+      </button>
+
+      <button class="btn-ghost" id="zenBtn" title="Zen mode — zero distractions (Z)" data-i18n-title="topbar.zenTitle" aria-keyshortcuts="Z">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <span class="hide-sm" data-i18n="topbar.zen">Zen</span>
+      </button>
+
+      <div class="lang-switch" role="group" aria-label="Language" data-i18n-aria-label="lang.label">
+        <button class="lang-btn" type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button class="lang-btn" type="button" data-lang="it" aria-pressed="false">IT</button>
+      </div>
+
+      <button class="btn-ghost btn-icon" id="themeBtn" title="Toggle theme Paper / Night (T)" data-i18n-title="topbar.themeTitle" aria-label="Toggle theme" data-i18n-aria-label="topbar.themeAria" aria-keyshortcuts="T">
+        <svg id="themeIconSun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        <svg id="themeIconMoon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="workspace">
+
+    <!-- LEFT: AMBIENT SOUNDS & PREFERENCES -->
+    <aside class="left-col">
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            <span data-i18n="sounds.title">Background Sounds</span>
+          </h2>
+        </div>
+
+        <div class="sound-list">
+          <button class="sound-item" data-sound="rain" type="button">
+            <div class="sound-info">
+              <span aria-hidden="true">🌧️</span>
+              <div style="text-align:left">
+                <div class="sound-name" data-i18n="sounds.rain">Rain</div>
+                <div class="sound-desc" data-i18n="sounds.rainDesc">Steady light rain</div>
+              </div>
+            </div>
+            <div class="switch"></div>
+          </button>
+
+          <button class="sound-item" data-sound="white" type="button">
+            <div class="sound-info">
+              <span aria-hidden="true">🌊</span>
+              <div style="text-align:left">
+                <div class="sound-name" data-i18n="sounds.white">White Noise</div>
+                <div class="sound-desc" data-i18n="sounds.whiteDesc">Masks outside noise</div>
+              </div>
+            </div>
+            <div class="switch"></div>
+          </button>
+
+          <button class="sound-item" data-sound="lofi" type="button">
+            <div class="sound-info">
+              <span aria-hidden="true">🎹</span>
+              <div style="text-align:left">
+                <div class="sound-name" data-i18n="sounds.lofi">Lo-Fi Ambient</div>
+                <div class="sound-desc" data-i18n="sounds.lofiDesc">Warm, relaxing chords</div>
+              </div>
+            </div>
+            <div class="switch"></div>
+          </button>
+        </div>
+
+        <div class="volume-row">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          <input type="range" id="volumeSlider" min="0" max="100" value="35" aria-label="Sound volume" data-i18n-aria-label="sounds.volume" />
+          <span id="volumeVal">35%</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span data-i18n="session.title">Session</span>
+          </h2>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <span class="setting-label" data-i18n="session.autoBreak">Auto-start break</span>
+            <span class="setting-sub" data-i18n="session.autoBreakDesc">Jump straight to the break when the timer ends</span>
+          </div>
+          <button class="switch" id="autoBreakSwitch" role="switch" aria-checked="false" aria-label="Auto-start break" data-i18n-aria-label="session.autoBreak"></button>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <span class="setting-label" data-i18n="session.bell">Tibetan bell</span>
+            <span class="setting-sub" data-i18n="session.bellDesc">Soft chime at the end of a session</span>
+          </div>
+          <button class="btn-mini" id="testBellBtn" type="button" data-i18n="session.test">Test</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01"/><path d="M10 8h.01"/><path d="M14 8h.01"/><path d="M18 8h.01"/><path d="M6 12h.01"/><path d="M10 12h.01"/><path d="M14 12h.01"/><path d="M18 12h.01"/><path d="M7 16h10"/></svg>
+            <span data-i18n="shortcuts.title">Shortcuts</span>
+          </h2>
+        </div>
+
+        <div class="shortcut-list">
+          <div class="shortcut-row"><span data-i18n="shortcut.startPause">Start / Pause</span><kbd data-i18n="shortcut.space">Space</kbd></div>
+          <div class="shortcut-row"><span data-i18n="shortcut.zen">Zen mode</span><kbd>Z</kbd></div>
+          <div class="shortcut-row"><span data-i18n="shortcut.blank">Blank sheet</span><kbd>W</kbd></div>
+          <div class="shortcut-row"><span data-i18n="shortcut.newNote">New note</span><kbd>N</kbd></div>
+          <div class="shortcut-row"><span data-i18n="shortcut.theme">Toggle theme</span><kbd>T</kbd></div>
+          <div class="shortcut-row"><span data-i18n="shortcut.reset">Reset timer</span><kbd>R</kbd></div>
+          <div class="shortcut-row"><span data-i18n="shortcut.close">Close / Exit</span><kbd>Esc</kbd></div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- CENTER: FLEXIBLE TIMER -->
+    <section class="card timer-card" id="timerCard">
+      <div class="zen-goal-display" id="zenGoalDisplay">Focus session</div>
+
+      <div class="phase-pills">
+        <button class="phase-pill active" id="phaseFocusBtn" type="button"><span data-i18n="timer.focus">Focus</span></button>
+        <button class="phase-pill" id="phaseBreakBtn" type="button"><span data-i18n="timer.break">Break</span></button>
+      </div>
+
+      <div class="timer-ring-wrap">
+        <svg class="timer-svg" viewBox="0 0 268 268">
+          <circle class="timer-track" cx="134" cy="134" r="124"></circle>
+          <circle class="timer-progress" id="timerProgress" cx="134" cy="134" r="124" stroke-dasharray="779.115" stroke-dashoffset="0"></circle>
+        </svg>
+        <div class="timer-readout">
+          <div class="timer-digits" id="timerDigits">25:00</div>
+          <div class="timer-status" id="timerStatus">Ready</div>
+        </div>
+      </div>
+
+      <div class="timer-controls">
+        <button class="btn-circle" id="resetBtn" title="Reset timer (R)" data-i18n-title="timer.resetTitle" aria-label="Reset timer" data-i18n-aria-label="timer.resetAria" aria-keyshortcuts="R">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        </button>
+
+        <button class="btn-primary" id="startPauseBtn" title="Start / Pause (Space)" data-i18n-title="timer.startPauseTitle" aria-keyshortcuts="Space">
+          <svg id="playIcon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+          <svg id="pauseIcon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+          <span id="startPauseText">Start</span>
+        </button>
+
+        <button class="btn-circle" id="skipBtn" title="Skip to next phase" data-i18n-title="timer.skipTitle" aria-label="Skip phase" data-i18n-aria-label="timer.skipAria">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+        </button>
+      </div>
+
+      <div class="presets-grid">
+        <button class="preset-btn active" data-preset="pomodoro" data-focus="25" data-break="5">
+          <span class="preset-name">Pomodoro</span>
+          <span class="preset-time">25 / 5</span>
+        </button>
+        <button class="preset-btn" data-preset="deep" data-focus="50" data-break="10">
+          <span class="preset-name">Deep Work</span>
+          <span class="preset-time">50 / 10</span>
+        </button>
+        <button class="preset-btn" data-preset="ultradian" data-focus="90" data-break="20">
+          <span class="preset-name" data-i18n="preset.ultradian">Ultradian</span>
+          <span class="preset-time">90 / 20</span>
+        </button>
+        <button class="preset-btn" data-preset="custom">
+          <span class="preset-name" data-i18n="preset.custom">Custom</span>
+          <span class="preset-time" id="customPresetLabel">45 / 10</span>
+        </button>
+      </div>
+
+      <div class="custom-panel" id="customPanel">
+        <label class="custom-field">
+          <span data-i18n="timer.focusMin">Focus (min)</span>
+          <input type="number" id="customFocusInput" min="1" max="180" value="45" />
+        </label>
+        <label class="custom-field">
+          <span data-i18n="timer.breakMin">Break (min)</span>
+          <input type="number" id="customBreakInput" min="1" max="60" value="10" />
+        </label>
+        <button class="btn-mini" id="applyCustomBtn" type="button" data-i18n="timer.apply">Apply</button>
+      </div>
+
+      <div class="session-stats">
+        <span><span data-i18n="session.today">Sessions completed today:</span> <strong id="sessionCount">0</strong></span>
+        <span class="session-dots" id="sessionDots"></span>
+      </div>
+    </section>
+
+    <!-- RIGHT: BRAIN DUMP -->
+    <aside class="card brain-card">
+      <div class="card-header">
+        <h2 class="card-title">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          <span data-i18n="brain.title">Thought Parking</span>
+        </h2>
+      </div>
+
+      <form class="brain-form" id="brainForm">
+        <input
+          type="text"
+          id="brainInput"
+          class="brain-input"
+          placeholder="e.g., Reply to Marco..."
+          data-i18n-placeholder="brain.placeholder"
+          autocomplete="off"
+          aria-keyshortcuts="N"
+        />
+        <button class="btn-add" type="submit" data-i18n="brain.add">Add</button>
+      </form>
+
+      <ul class="brain-list" id="brainList"></ul>
+
+      <div class="brain-footer">
+        <span id="brainCount">0 saved notes</span>
+        <button class="btn-mini" id="clearDoneBtn" type="button" data-i18n="brain.clearDone">Clear done</button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- BLANK SHEET OVERLAY (Active Recall / Feynman) -->
+  <div class="blank-overlay" id="blankOverlay" aria-hidden="true">
+    <div class="blank-bar">
+      <div class="blank-modes">
+        <button class="blank-mode-btn active" data-blank-mode="recall" type="button" data-i18n="blank.recall">Active Recall</button>
+        <button class="blank-mode-btn" data-blank-mode="feynman" type="button" data-i18n="blank.feynman">Feynman Technique</button>
+      </div>
+
+      <div class="blank-mini-timer" id="blankMiniTimer">25:00</div>
+
+      <button class="btn-ghost" id="closeBlankBtn" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        <span data-i18n="blank.close">Back to Focus</span>
+      </button>
+    </div>
+
+    <div class="blank-body">
+      <h2 class="blank-prompt" id="blankPrompt" data-i18n="blank.recall.prompt">Active Recall — Write down everything you remember</h2>
+      <p class="blank-hint" id="blankHint" data-i18n="blank.recall.hint">Close your notes and recall the key concepts you just studied. Compare with your notes afterwards.</p>
+      <textarea
+        id="blankTextarea"
+        class="blank-textarea"
+        placeholder="Start writing freely here..."
+        data-i18n-placeholder="blank.placeholder"
+      ></textarea>
+    </div>
+
+    <div class="blank-footer">
+      <span id="wordCount">0 words · 0 characters</span>
+      <div class="blank-actions">
+        <button class="btn-ghost" id="copyBlankBtn" type="button" data-i18n="blank.copy">Copy</button>
+        <button class="btn-ghost" id="downloadBlankBtn" type="button" data-i18n="blank.download">Download .txt</button>
+        <button class="btn-ghost" id="clearBlankBtn" type="button" style="color:var(--danger)" data-i18n="blank.clear">Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      // ================= STORAGE HELPERS =================
+      const STORAGE_KEY = 'focushub_state_v1';
+      const defaultState = {
+        theme: 'light',
+        lang: 'en',
+        goal: '',
+        preset: 'pomodoro',
+        focusMin: 25,
+        breakMin: 5,
+        customFocus: 45,
+        customBreak: 10,
+        autoBreak: false,
+        sessionsToday: 0,
+        lastDate: new Date().toDateString(),
+        brainDump: [],
+        blankText: '',
+        blankMode: 'recall',
+        volume: 35
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { ...defaultState };
+          const parsed = JSON.parse(raw);
+          const today = new Date().toDateString();
+          if (parsed.lastDate !== today) {
+            parsed.sessionsToday = 0;
+            parsed.lastDate = today;
+          }
+          return { ...defaultState, ...parsed };
+        } catch {
+          return { ...defaultState };
+        }
+      }
+
+      const state = loadState();
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {}
+      }
+
+      // ================= I18N =================
+      const I18N = {
+        en: {
+          'app.title': 'FocusHub Pro — Study & Deep Work',
+          'goal.placeholder': 'What are you focusing on? (e.g., History chapter 3)',
+          'topbar.blank': 'Blank Sheet',
+          'topbar.blankTitle': 'Blank Sheet — Active Recall / Feynman (W)',
+          'topbar.zen': 'Zen',
+          'topbar.zenTitle': 'Zen mode — zero distractions (Z)',
+          'topbar.themeTitle': 'Toggle theme Paper / Night (T)',
+          'topbar.themeAria': 'Toggle theme',
+          'lang.label': 'Language',
+          'sounds.title': 'Background Sounds',
+          'sounds.rain': 'Rain',
+          'sounds.rainDesc': 'Steady light rain',
+          'sounds.white': 'White Noise',
+          'sounds.whiteDesc': 'Masks outside noise',
+          'sounds.lofi': 'Lo-Fi Ambient',
+          'sounds.lofiDesc': 'Warm, relaxing chords',
+          'sounds.volume': 'Sound volume',
+          'session.title': 'Session',
+          'session.autoBreak': 'Auto-start break',
+          'session.autoBreakDesc': 'Jump straight to the break when the timer ends',
+          'session.bell': 'Tibetan bell',
+          'session.bellDesc': 'Soft chime at the end of a session',
+          'session.test': 'Test',
+          'shortcuts.title': 'Shortcuts',
+          'shortcut.startPause': 'Start / Pause',
+          'shortcut.zen': 'Zen mode',
+          'shortcut.blank': 'Blank sheet',
+          'shortcut.newNote': 'New note',
+          'shortcut.theme': 'Toggle theme',
+          'shortcut.reset': 'Reset timer',
+          'shortcut.close': 'Close / Exit',
+          'shortcut.space': 'Space',
+          'zen.exitTitle': 'Exit Zen mode (Esc)',
+          'zen.exit': 'Exit Zen (Esc)',
+          'zen.defaultGoal': 'Focus session',
+          'timer.focus': 'Focus',
+          'timer.break': 'Break',
+          'timer.ready': 'Ready',
+          'timer.focusing': 'Focusing',
+          'timer.onBreak': 'On break',
+          'timer.paused': 'Paused',
+          'timer.start': 'Start',
+          'timer.pause': 'Pause',
+          'timer.resume': 'Resume',
+          'timer.resetTitle': 'Reset timer (R)',
+          'timer.resetAria': 'Reset timer',
+          'timer.startPauseTitle': 'Start / Pause (Space)',
+          'timer.skipTitle': 'Skip to next phase',
+          'timer.skipAria': 'Skip phase',
+          'timer.focusMin': 'Focus (min)',
+          'timer.breakMin': 'Break (min)',
+          'timer.apply': 'Apply',
+          'preset.ultradian': 'Ultradian',
+          'preset.custom': 'Custom',
+          'session.today': 'Sessions completed today:',
+          'brain.title': 'Thought Parking',
+          'brain.placeholder': 'e.g., Reply to Marco...',
+          'brain.add': 'Add',
+          'brain.empty': 'Your mind is clear.<br/>Park any distractions here and come back to them after the session.',
+          'brain.clearDone': 'Clear done',
+          'brain.checkAria': 'Mark as done',
+          'brain.deleteAria': 'Delete note',
+          'brain.countOne': '1 saved note',
+          'brain.countMany': '{count} saved notes',
+          'brain.countDone': ' ({done} done)',
+          'blank.recall': 'Active Recall',
+          'blank.feynman': 'Feynman Technique',
+          'blank.close': 'Back to Focus',
+          'blank.recall.prompt': 'Active Recall — Write down everything you remember',
+          'blank.recall.hint': 'Close your notes and recall the key concepts you just studied. Compare with your notes afterwards.',
+          'blank.feynman.prompt': 'Feynman Technique — Explain it in simple words',
+          'blank.feynman.hint': "Imagine teaching this topic to someone who doesn't know it: if you get stuck, you've found what to review.",
+          'blank.placeholder': 'Start writing freely here...',
+          'blank.wordCount': '{words} words · {chars} characters',
+          'blank.copy': 'Copy',
+          'blank.download': 'Download .txt',
+          'blank.clear': 'Clear',
+          'blank.confirmClear': 'Are you sure you want to delete everything?',
+          'toast.bell': 'Tibetan bell',
+          'toast.sessionComplete': 'Session complete! Time for a break.',
+          'toast.breakOver': 'Break over! Ready to go again.',
+          'toast.notesCleared': 'Completed notes removed',
+          'toast.copied': 'Text copied to clipboard',
+          'toast.copiedFallback': 'Text copied',
+          'toast.emptySheet': 'The sheet is empty',
+          'toast.downloaded': 'File downloaded',
+          'toast.sheetCleared': 'Sheet cleared',
+          'toast.timerSet': 'Timer set: {focus} / {break} min',
+          'download.topic': 'Topic:',
+          'download.mode': 'Mode:'
+        },
+        it: {
+          'app.title': 'FocusHub Pro — Studio & Deep Work',
+          'goal.placeholder': 'Su cosa ti concentri ora? (es. Capitolo 3 di Storia)',
+          'topbar.blank': 'Foglio Bianco',
+          'topbar.blankTitle': 'Foglio Bianco — Active Recall / Feynman (W)',
+          'topbar.zen': 'Zen',
+          'topbar.zenTitle': 'Modalità Zen — zero distrazioni (Z)',
+          'topbar.themeTitle': 'Cambia tema Carta / Notte (T)',
+          'topbar.themeAria': 'Cambia tema',
+          'lang.label': 'Lingua',
+          'sounds.title': 'Suoni di Sottofondo',
+          'sounds.rain': 'Pioggia',
+          'sounds.rainDesc': 'Pioggia leggera costante',
+          'sounds.white': 'Rumore Bianco',
+          'sounds.whiteDesc': 'Maschera i rumori esterni',
+          'sounds.lofi': 'Lo-Fi Ambient',
+          'sounds.lofiDesc': 'Accordi caldi e rilassanti',
+          'sounds.volume': 'Volume suoni',
+          'session.title': 'Sessione',
+          'session.autoBreak': 'Avvio automatico pausa',
+          'session.autoBreakDesc': 'Passa subito alla pausa a fine timer',
+          'session.bell': 'Campana tibetana',
+          'session.bellDesc': 'Segnale morbido a fine sessione',
+          'session.test': 'Prova',
+          'shortcuts.title': 'Scorciatoie',
+          'shortcut.startPause': 'Avvia / Pausa',
+          'shortcut.zen': 'Modalità Zen',
+          'shortcut.blank': 'Foglio bianco',
+          'shortcut.newNote': 'Nuova nota',
+          'shortcut.theme': 'Cambia tema',
+          'shortcut.reset': 'Reset timer',
+          'shortcut.close': 'Chiudi / Esci',
+          'shortcut.space': 'Spazio',
+          'zen.exitTitle': 'Esci da Modalità Zen (Esc)',
+          'zen.exit': 'Esci da Zen (Esc)',
+          'zen.defaultGoal': 'Sessione di Focus',
+          'timer.focus': 'Focus',
+          'timer.break': 'Pausa',
+          'timer.ready': 'Pronto',
+          'timer.focusing': 'In concentrazione',
+          'timer.onBreak': 'In pausa',
+          'timer.paused': 'In pausa',
+          'timer.start': 'Inizia',
+          'timer.pause': 'Pausa',
+          'timer.resume': 'Riprendi',
+          'timer.resetTitle': 'Reset timer (R)',
+          'timer.resetAria': 'Reset timer',
+          'timer.startPauseTitle': 'Avvia / Pausa (Spazio)',
+          'timer.skipTitle': 'Salta alla fase successiva',
+          'timer.skipAria': 'Salta fase',
+          'timer.focusMin': 'Focus (min)',
+          'timer.breakMin': 'Pausa (min)',
+          'timer.apply': 'Applica',
+          'preset.ultradian': 'Ultradiano',
+          'preset.custom': 'Personalizza',
+          'session.today': 'Sessioni completate oggi:',
+          'brain.title': 'Parcheggio dei Pensieri',
+          'brain.placeholder': 'Es. Rispondere a Marco...',
+          'brain.add': 'Aggiungi',
+          'brain.empty': 'La mente è libera.<br/>Parcheggia qui eventuali distrazioni per tornarci a fine sessione.',
+          'brain.clearDone': 'Pulisci spuntate',
+          'brain.checkAria': 'Segna come completato',
+          'brain.deleteAria': 'Elimina nota',
+          'brain.countOne': '1 nota salvata',
+          'brain.countMany': '{count} note salvate',
+          'brain.countDone': ' ({done} spuntate)',
+          'blank.recall': 'Active Recall',
+          'blank.feynman': 'Tecnica Feynman',
+          'blank.close': 'Torna al Focus',
+          'blank.recall.prompt': 'Active Recall — Scrivi tutto ciò che ricordi',
+          'blank.recall.hint': 'Chiudi gli appunti e richiama alla mente i concetti chiave appena studiati. Alla fine confronta ciò che hai scritto.',
+          'blank.feynman.prompt': 'Tecnica Feynman — Spiegalo con parole semplici',
+          'blank.feynman.hint': 'Immagina di dover insegnare questo argomento a qualcuno che non lo conosce: se ti blocchi, hai trovato cosa ripassare.',
+          'blank.placeholder': 'Inizia a scrivere liberamente qui...',
+          'blank.wordCount': '{words} parole · {chars} caratteri',
+          'blank.copy': 'Copia',
+          'blank.download': 'Scarica .txt',
+          'blank.clear': 'Cancella',
+          'blank.confirmClear': 'Sei sicuro di voler cancellare tutto il contenuto?',
+          'toast.bell': 'Campana tibetana',
+          'toast.sessionComplete': 'Sessione completata! Tempo di pausa.',
+          'toast.breakOver': 'Pausa terminata! Pronto per ripartire.',
+          'toast.notesCleared': 'Note completate rimosse',
+          'toast.copied': 'Testo copiato negli appunti',
+          'toast.copiedFallback': 'Testo copiato',
+          'toast.emptySheet': 'Il foglio è vuoto',
+          'toast.downloaded': 'File scaricato',
+          'toast.sheetCleared': 'Foglio pulito',
+          'toast.timerSet': 'Timer impostato: {focus} / {break} min',
+          'download.topic': 'Argomento:',
+          'download.mode': 'Modalità:'
+        }
+      };
+
+      function t(key, vars) {
+        const dict = I18N[state.lang] || I18N.en;
+        let str = dict[key] ?? I18N.en[key] ?? key;
+        if (vars) {
+          Object.keys(vars).forEach((k) => {
+            str = str.split(`{${k}}`).join(String(vars[k]));
+          });
+        }
+        return str;
+      }
+
+      function applyStaticTranslations() {
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          el.textContent = t(el.dataset.i18n);
+        });
+        document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+          el.placeholder = t(el.dataset.i18nPlaceholder);
+        });
+        document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+          el.title = t(el.dataset.i18nTitle);
+        });
+        document.querySelectorAll('[data-i18n-aria-label]').forEach((el) => {
+          el.setAttribute('aria-label', t(el.dataset.i18nAriaLabel));
+        });
+      }
+
+      function applyLanguage(lang) {
+        state.lang = I18N[lang] ? lang : 'en';
+        document.documentElement.lang = state.lang;
+        saveState();
+        applyStaticTranslations();
+        document.querySelectorAll('.lang-btn').forEach((btn) => {
+          const active = btn.dataset.lang === state.lang;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-pressed', String(active));
+        });
+        syncGoal();
+        updateTimerUI();
+        renderBrainDump();
+        applyBlankMode(state.blankMode);
+        updateWordCount();
+      }
+
+      // ================= TOAST =================
+      const toastEl = document.getElementById('toast');
+      let toastTimer;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+      }
+
+      // ================= THEME =================
+      const themeBtn = document.getElementById('themeBtn');
+      const sunIcon = document.getElementById('themeIconSun');
+      const moonIcon = document.getElementById('themeIconMoon');
+
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        sunIcon.style.display = theme === 'dark' ? 'block' : 'none';
+        moonIcon.style.display = theme === 'dark' ? 'none' : 'block';
+        state.theme = theme;
+        saveState();
+      }
+      applyTheme(state.theme);
+
+      themeBtn.addEventListener('click', () => {
+        applyTheme(state.theme === 'light' ? 'dark' : 'light');
+      });
+
+      document.querySelectorAll('.lang-btn').forEach((btn) => {
+        btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
+      });
+
+      // ================= MICRO-GOAL =================
+      const goalInput = document.getElementById('goalInput');
+      const zenGoalDisplay = document.getElementById('zenGoalDisplay');
+
+      function syncGoal() {
+        zenGoalDisplay.textContent = state.goal.trim() || t('zen.defaultGoal');
+      }
+      goalInput.value = state.goal;
+      syncGoal();
+
+      goalInput.addEventListener('input', (e) => {
+        state.goal = e.target.value;
+        syncGoal();
+        saveState();
+      });
+
+      // ================= WEB AUDIO ENGINE =================
+      let audioCtx = null;
+      let masterGain = null;
+      const activeSounds = { rain: null, white: null, lofi: null };
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new Ctx();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = (state.volume / 100) * 0.45;
+          masterGain.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      }
+
+      // Tibetan Singing Bowl Chime
+      function playTibetanBell() {
+        ensureAudio();
+        const now = audioCtx.currentTime;
+        const freqs = [220, 221.6, 440.5, 659.2, 882];
+        const gains = [0.28, 0.22, 0.12, 0.06, 0.03];
+
+        freqs.forEach((f, idx) => {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, now);
+
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(gains[idx], now + 0.06);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 4.2);
+
+          osc.connect(g);
+          g.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 4.3);
+        });
+      }
+
+      function createNoiseBuffer(type) {
+        const bufferSize = audioCtx.sampleRate * 3;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const output = buffer.getChannelData(0);
+        if (type === 'white') {
+          let b0 = 0, b1 = 0, b2 = 0;
+          for (let i = 0; i < bufferSize; i++) {
+            const white = Math.random() * 2 - 1;
+            b0 = 0.997 * b0 + white * 0.029;
+            b1 = 0.985 * b1 + white * 0.032;
+            b2 = 0.950 * b2 + white * 0.048;
+            output[i] = (b0 + b1 + b2 + white * 0.05) * 0.6;
+          }
+        } else {
+          // Brown/rain base
+          let lastOut = 0;
+          for (let i = 0; i < bufferSize; i++) {
+            const white = Math.random() * 2 - 1;
+            output[i] = (lastOut + 0.03 * white) / 1.03;
+            lastOut = output[i];
+            output[i] *= 2.4;
+          }
+        }
+        return buffer;
+      }
+
+      function startSound(name) {
+        ensureAudio();
+        if (activeSounds[name]) return;
+
+        if (name === 'white' || name === 'rain') {
+          const src = audioCtx.createBufferSource();
+          src.buffer = createNoiseBuffer(name);
+          src.loop = true;
+
+          const filter = audioCtx.createBiquadFilter();
+          const gain = audioCtx.createGain();
+
+          if (name === 'white') {
+            filter.type = 'lowpass';
+            filter.frequency.value = 1800;
+            gain.gain.value = 0.45;
+          } else {
+            filter.type = 'bandpass';
+            filter.frequency.value = 950;
+            filter.Q.value = 0.6;
+            gain.gain.value = 0.75;
+          }
+
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(masterGain);
+          src.start();
+          activeSounds[name] = {
+            stop: () => {
+              try { src.stop(); } catch {}
+              src.disconnect();
+              filter.disconnect();
+              gain.disconnect();
+            }
+          };
+        } else if (name === 'lofi') {
+          // Warm cycling Lo-Fi ambient chords
+          const chords = [
+            [261.63, 329.63, 392.00, 493.88], // Cmaj7
+            [220.00, 261.63, 329.63, 392.00], // Am7
+            [174.61, 220.00, 261.63, 329.63], // Fmaj7
+            [196.00, 246.94, 293.66, 329.63]  // G6
+          ];
+          let chordIdx = 0;
+          const lofiFilter = audioCtx.createBiquadFilter();
+          lofiFilter.type = 'lowpass';
+          lofiFilter.frequency.value = 720;
+          lofiFilter.connect(masterGain);
+
+          const playChord = () => {
+            if (!audioCtx) return;
+            const now = audioCtx.currentTime;
+            const notes = chords[chordIdx % chords.length];
+            chordIdx++;
+            notes.forEach((freq) => {
+              const osc = audioCtx.createOscillator();
+              const g = audioCtx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(freq, now);
+              g.gain.setValueAtTime(0.0001, now);
+              g.gain.linearRampToValueAtTime(0.12, now + 0.8);
+              g.gain.linearRampToValueAtTime(0.08, now + 3.2);
+              g.gain.exponentialRampToValueAtTime(0.0001, now + 4.4);
+              osc.connect(g);
+              g.connect(lofiFilter);
+              osc.start(now);
+              osc.stop(now + 4.5);
+            });
+          };
+
+          playChord();
+          const interval = setInterval(playChord, 4200);
+          activeSounds.lofi = {
+            stop: () => {
+              clearInterval(interval);
+              lofiFilter.disconnect();
+            }
+          };
+        }
+      }
+
+      function stopSound(name) {
+        if (activeSounds[name]) {
+          activeSounds[name].stop();
+          activeSounds[name] = null;
+        }
+      }
+
+      document.querySelectorAll('.sound-item').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const sound = btn.dataset.sound;
+          const isOn = btn.classList.toggle('active');
+          if (isOn) startSound(sound);
+          else stopSound(sound);
+        });
+      });
+
+      const volumeSlider = document.getElementById('volumeSlider');
+      const volumeVal = document.getElementById('volumeVal');
+      volumeSlider.value = state.volume;
+      volumeVal.textContent = `${state.volume}%`;
+
+      volumeSlider.addEventListener('input', (e) => {
+        state.volume = Number(e.target.value);
+        volumeVal.textContent = `${state.volume}%`;
+        if (masterGain) {
+          masterGain.gain.value = (state.volume / 100) * 0.45;
+        }
+        saveState();
+      });
+
+      document.getElementById('testBellBtn').addEventListener('click', () => {
+        playTibetanBell();
+        showToast(t('toast.bell'));
+      });
+
+      // ================= AUTO BREAK SETTING =================
+      const autoBreakSwitch = document.getElementById('autoBreakSwitch');
+      function renderAutoBreak() {
+        autoBreakSwitch.classList.toggle('on', state.autoBreak);
+        autoBreakSwitch.setAttribute('aria-checked', String(state.autoBreak));
+      }
+      renderAutoBreak();
+
+      autoBreakSwitch.addEventListener('click', () => {
+        state.autoBreak = !state.autoBreak;
+        renderAutoBreak();
+        saveState();
+      });
+
+      // ================= TIMER ENGINE =================
+      const CIRCUMFERENCE = 2 * Math.PI * 124; // 779.115
+      const timerCard = document.getElementById('timerCard');
+      const timerDigits = document.getElementById('timerDigits');
+      const timerStatus = document.getElementById('timerStatus');
+      const timerProgress = document.getElementById('timerProgress');
+      const blankMiniTimer = document.getElementById('blankMiniTimer');
+      const startPauseBtn = document.getElementById('startPauseBtn');
+      const startPauseText = document.getElementById('startPauseText');
+      const playIcon = document.getElementById('playIcon');
+      const pauseIcon = document.getElementById('pauseIcon');
+      const phaseFocusBtn = document.getElementById('phaseFocusBtn');
+      const phaseBreakBtn = document.getElementById('phaseBreakBtn');
+      const sessionCountEl = document.getElementById('sessionCount');
+      const sessionDotsEl = document.getElementById('sessionDots');
+
+      let phase = 'focus'; // 'focus' | 'break'
+      let totalSeconds = state.focusMin * 60;
+      let remainingSeconds = totalSeconds;
+      let running = false;
+      let timerInterval = null;
+      let endTime = 0;
+
+      // The timer is based on an end timestamp: it stays accurate even
+      // when the browser throttles timers in a background tab.
+      function formatTime(sec) {
+        const whole = Math.max(0, Math.ceil(sec));
+        const m = Math.floor(whole / 60);
+        const s = whole % 60;
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      function renderSessions() {
+        sessionCountEl.textContent = state.sessionsToday;
+        sessionDotsEl.innerHTML = '';
+        const dots = Math.min(state.sessionsToday, 8);
+        for (let i = 0; i < dots; i++) {
+          const d = document.createElement('span');
+          d.className = 'session-dot';
+          sessionDotsEl.appendChild(d);
+        }
+      }
+
+      function updateTimerUI() {
+        const formatted = formatTime(remainingSeconds);
+        timerDigits.textContent = formatted;
+        blankMiniTimer.textContent = formatted;
+        document.title = running ? `${formatted} — FocusHub Pro` : t('app.title');
+
+        const ratio = totalSeconds > 0 ? remainingSeconds / totalSeconds : 0;
+        timerProgress.style.strokeDashoffset = String(CIRCUMFERENCE * (1 - ratio));
+
+        timerCard.classList.toggle('is-break', phase === 'break');
+        phaseFocusBtn.classList.toggle('active', phase === 'focus');
+        phaseBreakBtn.classList.toggle('active', phase === 'break');
+        phaseBreakBtn.classList.toggle('break-mode', phase === 'break');
+
+        const atStart = Math.abs(remainingSeconds - totalSeconds) < 0.05;
+
+        if (running) {
+          timerStatus.textContent = phase === 'focus' ? t('timer.focusing') : t('timer.onBreak');
+          startPauseText.textContent = t('timer.pause');
+          playIcon.style.display = 'none';
+          pauseIcon.style.display = 'block';
+        } else {
+          timerStatus.textContent = atStart ? t('timer.ready') : t('timer.paused');
+          startPauseText.textContent = atStart ? t('timer.start') : t('timer.resume');
+          playIcon.style.display = 'block';
+          pauseIcon.style.display = 'none';
+        }
+      }
+
+      function setPhase(newPhase, autoStart = false) {
+        pauseTimer();
+        phase = newPhase;
+        totalSeconds = (phase === 'focus' ? state.focusMin : state.breakMin) * 60;
+        remainingSeconds = totalSeconds;
+        updateTimerUI();
+        if (autoStart) startTimer();
+      }
+
+      function startTimer() {
+        if (running) return;
+        running = true;
+        endTime = Date.now() + remainingSeconds * 1000;
+        updateTimerUI();
+        timerInterval = setInterval(tick, 250);
+      }
+
+      function tick() {
+        if (!running) return;
+        remainingSeconds = Math.max(0, (endTime - Date.now()) / 1000);
+        updateTimerUI();
+        if (remainingSeconds <= 0) onTimerComplete();
+      }
+
+      function pauseTimer() {
+        if (running) {
+          remainingSeconds = Math.max(0, (endTime - Date.now()) / 1000);
+        }
+        running = false;
+        clearInterval(timerInterval);
+        timerInterval = null;
+        updateTimerUI();
+      }
+
+      // Catch up immediately when you come back to the tab
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && running) tick();
+      });
+
+      function onTimerComplete() {
+        pauseTimer();
+        playTibetanBell();
+        if (phase === 'focus') {
+          state.sessionsToday++;
+          saveState();
+          renderSessions();
+          showToast(t('toast.sessionComplete'));
+          setPhase('break', state.autoBreak);
+        } else {
+          showToast(t('toast.breakOver'));
+          setPhase('focus', false);
+        }
+      }
+
+      startPauseBtn.addEventListener('click', () => {
+        if (running) pauseTimer();
+        else startTimer();
+      });
+
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        pauseTimer();
+        remainingSeconds = totalSeconds;
+        updateTimerUI();
+      });
+
+      document.getElementById('skipBtn').addEventListener('click', () => {
+        setPhase(phase === 'focus' ? 'break' : 'focus', false);
+      });
+
+      phaseFocusBtn.addEventListener('click', () => setPhase('focus', false));
+      phaseBreakBtn.addEventListener('click', () => setPhase('break', false));
+
+      // Presets
+      const presetBtns = document.querySelectorAll('.preset-btn');
+      const customPanel = document.getElementById('customPanel');
+      const customFocusInput = document.getElementById('customFocusInput');
+      const customBreakInput = document.getElementById('customBreakInput');
+      const customPresetLabel = document.getElementById('customPresetLabel');
+
+      customFocusInput.value = state.customFocus;
+      customBreakInput.value = state.customBreak;
+      customPresetLabel.textContent = `${state.customFocus} / ${state.customBreak}`;
+
+      function highlightPreset(name) {
+        presetBtns.forEach((b) => b.classList.toggle('active', b.dataset.preset === name));
+        customPanel.classList.toggle('open', name === 'custom');
+      }
+      highlightPreset(state.preset);
+
+      presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const p = btn.dataset.preset;
+          state.preset = p;
+          highlightPreset(p);
+          if (p !== 'custom') {
+            state.focusMin = Number(btn.dataset.focus);
+            state.breakMin = Number(btn.dataset.break);
+            saveState();
+            setPhase('focus', false);
+          } else {
+            state.focusMin = state.customFocus;
+            state.breakMin = state.customBreak;
+            saveState();
+            setPhase('focus', false);
+          }
+        });
+      });
+
+      document.getElementById('applyCustomBtn').addEventListener('click', () => {
+        const f = Math.max(1, Math.min(180, Number(customFocusInput.value) || 25));
+        const b = Math.max(1, Math.min(60, Number(customBreakInput.value) || 5));
+        state.customFocus = f;
+        state.customBreak = b;
+        state.focusMin = f;
+        state.breakMin = b;
+        customFocusInput.value = f;
+        customBreakInput.value = b;
+        customPresetLabel.textContent = `${f} / ${b}`;
+        saveState();
+        setPhase('focus', false);
+        showToast(t('toast.timerSet', { focus: f, break: b }));
+      });
+
+      renderSessions();
+      updateTimerUI();
+
+      // ================= BRAIN DUMP =================
+      const brainForm = document.getElementById('brainForm');
+      const brainInput = document.getElementById('brainInput');
+      const brainList = document.getElementById('brainList');
+      const brainCount = document.getElementById('brainCount');
+
+      function renderBrainDump() {
+        brainList.innerHTML = '';
+        if (state.brainDump.length === 0) {
+          brainList.innerHTML = `<li class="brain-empty">${t('brain.empty')}</li>`;
+        } else {
+          state.brainDump.forEach((item) => {
+            const li = document.createElement('li');
+            li.className = `brain-item${item.done ? ' done' : ''}`;
+            li.innerHTML = `
+              <button class="brain-check" type="button" aria-label="${t('brain.checkAria')}">
+                ${item.done ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+              </button>
+              <span class="brain-text"></span>
+              <button class="brain-del" type="button" aria-label="${t('brain.deleteAria')}">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+              </button>
+            `;
+            li.querySelector('.brain-text').textContent = item.text;
+
+            li.querySelector('.brain-check').addEventListener('click', () => {
+              item.done = !item.done;
+              saveState();
+              renderBrainDump();
+            });
+
+            li.querySelector('.brain-del').addEventListener('click', () => {
+              state.brainDump = state.brainDump.filter((x) => x.id !== item.id);
+              saveState();
+              renderBrainDump();
+            });
+
+            brainList.appendChild(li);
+          });
+        }
+
+        const total = state.brainDump.length;
+        const done = state.brainDump.filter((x) => x.done).length;
+        const doneText = done ? t('brain.countDone', { done }) : '';
+        brainCount.textContent = (total === 1
+          ? t('brain.countOne')
+          : t('brain.countMany', { count: total })) + doneText;
+      }
+
+      brainForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = brainInput.value.trim();
+        if (!text) return;
+        state.brainDump.unshift({
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+          text,
+          done: false
+        });
+        brainInput.value = '';
+        saveState();
+        renderBrainDump();
+      });
+
+      document.getElementById('clearDoneBtn').addEventListener('click', () => {
+        const before = state.brainDump.length;
+        state.brainDump = state.brainDump.filter((x) => !x.done);
+        if (state.brainDump.length < before) {
+          saveState();
+          renderBrainDump();
+          showToast(t('toast.notesCleared'));
+        }
+      });
+
+      renderBrainDump();
+
+      // ================= BLANK SHEET =================
+      const blankOverlay = document.getElementById('blankOverlay');
+      const blankTextarea = document.getElementById('blankTextarea');
+      const blankPrompt = document.getElementById('blankPrompt');
+      const blankHint = document.getElementById('blankHint');
+      const wordCountEl = document.getElementById('wordCount');
+      const blankModeBtns = document.querySelectorAll('.blank-mode-btn');
+
+      const blankModes = {
+        recall: {
+          prompt: 'blank.recall.prompt',
+          hint: 'blank.recall.hint'
+        },
+        feynman: {
+          prompt: 'blank.feynman.prompt',
+          hint: 'blank.feynman.hint'
+        }
+      };
+
+      function applyBlankMode(mode) {
+        state.blankMode = mode;
+        blankModeBtns.forEach((b) => b.classList.toggle('active', b.dataset.blankMode === mode));
+        blankPrompt.textContent = t(blankModes[mode].prompt);
+        blankHint.textContent = t(blankModes[mode].hint);
+        saveState();
+      }
+
+      function updateWordCount() {
+        const val = blankTextarea.value.trim();
+        const words = val ? val.split(/\s+/).length : 0;
+        const chars = blankTextarea.value.length;
+        wordCountEl.textContent = t('blank.wordCount', { words, chars });
+      }
+
+      blankTextarea.value = state.blankText;
+      applyBlankMode(state.blankMode);
+      updateWordCount();
+
+      blankTextarea.addEventListener('input', () => {
+        state.blankText = blankTextarea.value;
+        updateWordCount();
+        saveState();
+      });
+
+      blankModeBtns.forEach((b) => {
+        b.addEventListener('click', () => applyBlankMode(b.dataset.blankMode));
+      });
+
+      function openBlank() {
+        blankOverlay.classList.add('open');
+        blankOverlay.setAttribute('aria-hidden', 'false');
+        setTimeout(() => blankTextarea.focus(), 120);
+      }
+
+      function closeBlank() {
+        blankOverlay.classList.remove('open');
+        blankOverlay.setAttribute('aria-hidden', 'true');
+      }
+
+      document.getElementById('openBlankBtn').addEventListener('click', openBlank);
+      document.getElementById('closeBlankBtn').addEventListener('click', closeBlank);
+
+      document.getElementById('copyBlankBtn').addEventListener('click', async () => {
+        if (!blankTextarea.value.trim()) return;
+        try {
+          await navigator.clipboard.writeText(blankTextarea.value);
+          showToast(t('toast.copied'));
+        } catch {
+          blankTextarea.select();
+          document.execCommand('copy');
+          showToast(t('toast.copiedFallback'));
+        }
+      });
+
+      document.getElementById('downloadBlankBtn').addEventListener('click', () => {
+        const text = blankTextarea.value.trim();
+        if (!text) {
+          showToast(t('toast.emptySheet'));
+          return;
+        }
+        const modeLabel = t(state.blankMode === 'feynman' ? 'blank.feynman' : 'blank.recall');
+        const header = state.goal ? `${t('download.topic')} ${state.goal}\n${t('download.mode')} ${modeLabel}\n\n` : '';
+        const blob = new Blob([header + text], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `focushub-${state.blankMode}-${new Date().toISOString().slice(0,10)}.txt`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast(t('toast.downloaded'));
+      });
+
+      document.getElementById('clearBlankBtn').addEventListener('click', () => {
+        if (!blankTextarea.value.trim()) return;
+        blankTextarea.value = '';
+        state.blankText = '';
+        updateWordCount();
+        saveState();
+        showToast(t('toast.sheetCleared'));
+      });
+
+      // ================= ZEN MODE =================
+      const zenBtn = document.getElementById('zenBtn');
+      const zenExitBtn = document.getElementById('zenExitBtn');
+
+      function setZen(on) {
+        document.body.classList.toggle('zen-mode', on);
+      }
+
+      zenBtn.addEventListener('click', () => setZen(true));
+      zenExitBtn.addEventListener('click', () => setZen(false));
+
+      // Keyboard shortcuts
+      document.addEventListener('keydown', (e) => {
+        const tag = e.target.tagName;
+        const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || e.target.isContentEditable;
+
+        if (e.key === 'Escape') {
+          if (blankOverlay.classList.contains('open')) closeBlank();
+          else if (document.body.classList.contains('zen-mode')) setZen(false);
+          return;
+        }
+
+        if (isTyping || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (blankOverlay.classList.contains('open')) return;
+
+        switch (e.key.toLowerCase()) {
+          case ' ':
+          case 'spacebar':
+            e.preventDefault();
+            if (running) pauseTimer();
+            else startTimer();
+            break;
+          case 'z':
+            setZen(!document.body.classList.contains('zen-mode'));
+            break;
+          case 'w':
+            openBlank();
+            break;
+          case 'n':
+            if (!document.body.classList.contains('zen-mode')) brainInput.focus();
+            break;
+          case 't':
+            applyTheme(state.theme === 'light' ? 'dark' : 'light');
+            break;
+          case 'r':
+            pauseTimer();
+            remainingSeconds = totalSeconds;
+            updateTimerUI();
+            break;
+        }
+      });
+
+      // Apply the saved language (English by default)
+      applyLanguage(state.lang);
+    })();
+  </script>
+</body>
+</html>
